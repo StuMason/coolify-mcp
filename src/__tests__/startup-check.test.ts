@@ -138,6 +138,16 @@ describe('checkStartupConfig', () => {
     }
   });
 
+  it('errors when the base URL carries credentials, without echoing them', () => {
+    for (const userinfo of ['sentinel-user:sentinel-pass@', 'sentinel-user@']) {
+      const env = cleanEnv();
+      env.COOLIFY_BASE_URL = `https://${userinfo}coolify.example.com`;
+      const { errors } = checkStartupConfig(env, 'http');
+      expect(errors.some((e) => e.includes('user:password@'))).toBe(true);
+      expect(errors.join('\n')).not.toContain('sentinel');
+    }
+  });
+
   it('warns when the base URL ends in /api (could be a deliberate proxy prefix)', () => {
     const env = cleanEnv();
     env.COOLIFY_BASE_URL = 'https://coolify.example.com/api';
@@ -454,6 +464,11 @@ describe('checkStartupConfig: COOLIFY_INSTANCES entries (#383)', () => {
     const cases: Array<[Record<string, unknown>, 'errors' | 'warnings', string]> = [
       [{ url: 'https://staging.example.com/api/v1' }, 'errors', 'url ends with /api/v1'],
       [{ url: 'https://staging.example.com/api' }, 'warnings', 'url ends with /api'],
+      [
+        { url: 'https://u:p@staging.example.com' },
+        'errors',
+        'url contains a user name or password',
+      ],
       [{ url: 'https://exa mple.com' }, 'errors', 'url is not a usable URL'],
       [{ url: '${STAGING_URL}' }, 'errors', 'url contains an unexpanded'],
       [{ token: ` ${TOKEN}` }, 'errors', 'token has leading whitespace'],

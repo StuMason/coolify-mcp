@@ -338,6 +338,14 @@ function checkBaseUrlShape(
     );
   }
   if (!parsed) return;
+  if (parsed.username || parsed.password) {
+    // fetch refuses such a URL on every call, and its error quotes the URL
+    // with the credentials in it, which would hand them to the model.
+    errors.push(
+      `${label} contains a user name or password (user:password@). Remove them: ` +
+        'Coolify authenticates with the access token, and requests to a URL with credentials always fail.',
+    );
+  }
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
     errors.push(`${label} has scheme "${parsed.protocol}" — it must be http or https.`);
   } else if (/\/api\/v1\/?$/.test(parsed.pathname)) {
