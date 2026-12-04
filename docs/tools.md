@@ -13,7 +13,7 @@ the table below misses a tool the roster has.
 
 | Category             | Tools                                                                                                                                                                               |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Infrastructure**   | `get_infrastructure_overview`, `get_mcp_version`, `get_version`, `system` (health, list_resources, enable/disable API)                                                              |
+| **Infrastructure**   | `get_infrastructure_overview`, `get_mcp_version`, `get_version`, `system` (health, list_resources, enable/disable API; enable needs Coolify v4.4 or older)                          |
 | **Diagnostics**      | `diagnose_app`, `diagnose_server`, `find_issues`                                                                                                                                    |
 | **Links**            | `coolify_url` (dashboard URL for an application, database, service, deployment, server, project, environment or private key)                                                        |
 | **Batch Operations** | `restart_project_apps`, `bulk_env_update`, `stop_all_apps`, `redeploy_project`                                                                                                      |
