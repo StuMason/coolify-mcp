@@ -7138,6 +7138,17 @@ describe('CoolifyClient', () => {
       expect(mockFetch).toHaveBeenCalledTimes(1);
     });
 
+    it('says Coolify v4.5 removed /enable when both methods hit the routing 404', async () => {
+      // Live on 4.7.10: POST and GET /enable both fall to the catch-all 404,
+      // which on its own reads as "Not found." with no way forward.
+      const catchAll = { message: 'Not found.', docs: 'https://coolify.io/docs' };
+      mockFetch
+        .mockResolvedValueOnce(mockResponse(catchAll, false, 404))
+        .mockResolvedValueOnce(mockResponse(catchAll, false, 404));
+
+      await expect(client.enableApi()).rejects.toThrow(/v4\.5 removed.*Coolify UI/);
+    });
+
     it('reports the GET error when the GET reached a controller', async () => {
       mockFetch
         .mockResolvedValueOnce(catchAllNotFound())
