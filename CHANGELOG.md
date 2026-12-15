@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`system` `enable_api` explains itself on Coolify v4.5+.** Coolify v4.5.0 removed the API enable endpoint, so the action failed with a bare "Not found.". It now says the endpoint is gone and to turn API access on in the Coolify UI (Settings → Advanced). The action still works on v4.4 and older. The live v4.2 compatibility tests now check `/enable` only where it exists.
+
 ### Security
 
 - **A base URL with a user name or password is refused at startup.** Fetch rejects such a URL on every request, and its error quotes the URL, credentials included, so they reached the model in the tool error. `COOLIFY_BASE_URL` and each `COOLIFY_INSTANCES` url are now checked before the server starts, and the message never repeats the value.

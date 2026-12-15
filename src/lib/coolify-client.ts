@@ -430,6 +430,11 @@ export function errorHint(status: number, path: string): string | undefined {
   if (status === 500 && /\/scheduled-tasks(\/|$)/.test(path)) {
     return 'Known cause: Coolify stores scheduled-task `command` in a varchar(255) column and rejects longer commands with a bodyless 500 — check the command length (limit 255 chars).';
   }
+  // Upstream dropped POST/GET /enable in v4.5.0 (only /disable remains), so
+  // both methods fall to the routing catch-all.
+  if (status === 404 && path === '/enable') {
+    return 'Coolify v4.5 removed the API enable endpoint. Turn the API on in the Coolify UI instead (Settings → Advanced → API access). `enable_api` only works on Coolify v4.4 and older.';
+  }
   if (status === 405) {
     return 'Coolify v4.2 moved state-changing endpoints from GET to POST; older versions accept GET only. This client retries automatically, so a 405 reaching you means both methods were rejected — check the endpoint path against your Coolify version.';
   }

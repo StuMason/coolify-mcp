@@ -59,6 +59,10 @@ if (hasCredentials) {
 const resolved = version[0] > 0;
 const isPre42 = resolved && !atLeast(version, V4_2);
 const is42Plus = resolved && atLeast(version, V4_2);
+// Coolify v4.5.0 removed `/enable` (only `/disable` remains), so the POST
+// acceptance checks below can only run on v4.2 to v4.4.
+const hasEnableRoute = is42Plus && !atLeast(version, [4, 5]);
+const is45Plus = resolved && atLeast(version, [4, 5]);
 
 /** Issue a raw request, bypassing the client's fallback entirely. */
 async function rawProbe(
@@ -147,14 +151,6 @@ describeIf(hasCredentials)('v4.2 method compatibility', () => {
   });
 
   describeIf(is42Plus)('on a v4.2+ instance', () => {
-    it('accepts POST on /enable without needing the fallback', async () => {
-      const status = await rawStatus('/enable', 'POST');
-
-      // Not merely "not 405" — a 404 would satisfy that while proving the
-      // opposite of acceptance.
-      expect(status).toBeLessThan(400);
-    }, 30_000);
-
     it('rejects the legacy GET on /enable', async () => {
       // v4.2 registers a `post_required` handler returning 405, but the
       // catch-all is still the last route in the file, so 404 is possible too.
@@ -163,9 +159,27 @@ describeIf(hasCredentials)('v4.2 method compatibility', () => {
 
       expect(routed).toBe(false);
     }, 30_000);
+  });
+
+  describeIf(hasEnableRoute)('on a v4.2 to v4.4 instance', () => {
+    it('accepts POST on /enable without needing the fallback', async () => {
+      const status = await rawStatus('/enable', 'POST');
+
+      // Not merely "not 405" — a 404 would satisfy that while proving the
+      // opposite of acceptance.
+      expect(status).toBeLessThan(400);
+    }, 30_000);
 
     it('drives the real client, which should succeed on the first POST', async () => {
       await expect(client.enableApi()).resolves.toBeDefined();
+    }, 30_000);
+  });
+
+  describeIf(is45Plus)('on a v4.5+ instance', () => {
+    it('no longer routes /enable, and the client says so', async () => {
+      const { routed } = await rawProbe('/enable', 'POST');
+      expect(routed).toBe(false);
+      await expect(client.enableApi()).rejects.toThrow(/v4\.5 removed/);
     }, 30_000);
   });
 });
